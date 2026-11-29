@@ -845,6 +845,11 @@ textarea { resize: vertical; min-height: 100px; }
 .today-link:hover {
   background-color: var(--color-border-medium);
 }
+/* 不在本月時，把「回到本月」做成一顆看得到的快速切換 */
+.today-link--away {
+  background-color: var(--color-border-light);
+  color: var(--color-ink);
+}
 
 .calendar {
   width: 100%;
@@ -2120,7 +2125,8 @@ h1, h2, h3, .btn, .chip-body, .calendar-header h2 { font-weight: 400; }
 /* 次要行動改成透明外框，拉開與橘色主按鈕的層級 */
 .mc-hero-actions .btn-secondary {
   background: transparent;
-  border-color: var(--color-text-secondary);
+  border-color: var(--color-clay);
+  border-width: 1px;
   box-shadow: none;
 }
 @media (hover: hover) {
@@ -2144,25 +2150,31 @@ h1, h2, h3, .btn, .chip-body, .calendar-header h2 { font-weight: 400; }
   }
   /* 手機格子小：空白日子點格子就能寫，「+」只留在今天 */
   .calendar td:not(.today) .add-diary-btn { opacity: 0; }
-  /* 手機先看標題與成品，再讀說明、按行動按鈕；縮小拍立得讓 CTA 與日曆入口留在首屏 */
+  /* 手機先讀完標題與說明，再看縮小的成品，最後按行動按鈕；讓 CTA 與日曆入口留在首屏 */
   .mc-hero-text { display: contents; }
   .mc-hero-text h1 {
     order: 1;
     margin-bottom: 0;
     font-size: clamp(1.55rem, 6.5vw, 1.9rem);
   }
-  .mc-hero-stack { order: 2; width: min(46%, 160px); margin: 4px auto; }
   .mc-hero-text p {
-    order: 3;
+    order: 2;
     max-width: 24em;
     margin: 0 auto;
     font-size: 0.95rem;
     line-height: 1.65;
   }
+  .mc-hero-stack { order: 3; width: min(46%, 160px); margin: 4px auto; }
   .mc-hero-cta { order: 4; align-items: center; gap: 12px; }
   .mc-hero-back { top: 5%; }
   .mc-hero-actions { justify-content: center; }
   .mc-hero-actions .btn-lg { height: 42px; min-height: 42px; padding: 0 1.35rem; }
+  .mc-hero-actions .btn-secondary {
+    height: 38px;
+    min-height: 38px;
+    padding: 0 1rem;
+    font-size: 0.88rem;
+  }
   .mc-hero-card { width: 100%; }
   .mc-hero-sticker { font-size: 0.78rem; }
 }

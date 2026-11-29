@@ -45,6 +45,7 @@ $nextMonthLink = 'index.php?action=home&year=' . $nextMonth->format('Y') . '&mon
 $todayYear = date('Y');
 $todayMonth = date('m');
 $todayDay = date('j');
+$isCurrentMonth = ((int) $year === (int) $todayYear && (int) $month === (int) $todayMonth);
 
 // 統計數據
 $totalDiaries = count($diaries ?? []);
@@ -100,7 +101,7 @@ if (isset($diaries)) {
                 <h2><?php echo $monthName; ?></h2>
                 <div class="calendar-nav">
                     <a href="<?php echo $prevMonthLink; ?>" class="nav-arrow" title="上個月" aria-label="上個月">‹</a>
-                    <a href="index.php?action=home" class="today-link" aria-label="返回今日">今天</a>
+                    <a href="index.php?action=home" class="today-link<?php echo $isCurrentMonth ? '' : ' today-link--away'; ?>" aria-label="回到本月" title="回到本月"><?php echo $isCurrentMonth ? '本月' : '回到本月'; ?></a>
                     <a href="<?php echo $nextMonthLink; ?>" class="nav-arrow" title="下個月" aria-label="下個月">›</a>
                 </div>
             </div>
