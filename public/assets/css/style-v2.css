@@ -2015,11 +2015,12 @@ h1, h2, h3, .btn, .chip-body, .calendar-header h2 { font-weight: 400; }
   .bento-sidebar .bento-card { flex: none; }
 }
 @media (max-width: 640px) {
-  /* 手機不擠厚圓角卡片：縮小內距與間距，改用輕量細框，讓日期和照片有空間 */
+  /* 手機不擠厚圓角卡片：日曆改成可橫向滑動，格子維持近方形，照片不再被壓扁 */
   .bento-calendar { padding: 14px 6px; }
-  .calendar { gap: 3px; }
+  .calendar-container { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+  .calendar { min-width: 532px; gap: 3px; }
   .calendar td {
-    height: calc((100cqw - 18px) / 7);
+    height: 72px;
     border-radius: 6px;
     background: transparent;
     box-shadow: inset 0 0 0 1px var(--color-border-light);
@@ -2121,7 +2122,19 @@ h1, h2, h3, .btn, .chip-body, .calendar-header h2 { font-weight: 400; }
   border-width: 2px;
   border-radius: var(--border-radius-pill);
 }
-.mc-hero-actions .btn-primary { box-shadow: 0 3px 0 var(--c-action-ledge); }
+.mc-hero-actions .btn-primary {
+  background: #B94E0C;
+  border-color: #B94E0C;
+  color: #FFFFFF;
+  box-shadow: 0 3px 0 #8A3908;
+}
+@media (hover: hover) {
+  .mc-hero-actions .btn-primary:hover {
+    background: #A6450A;
+    border-color: #A6450A;
+    color: #FFFFFF;
+  }
+}
 /* 次要行動改成透明外框，拉開與橘色主按鈕的層級 */
 .mc-hero-actions .btn-secondary {
   background: transparent;
@@ -2150,7 +2163,7 @@ h1, h2, h3, .btn, .chip-body, .calendar-header h2 { font-weight: 400; }
   }
   /* 手機格子小：空白日子點格子就能寫，「+」只留在今天 */
   .calendar td:not(.today) .add-diary-btn { opacity: 0; }
-  /* 手機先讀完標題與說明，再看縮小的成品，最後按行動按鈕；讓 CTA 與日曆入口留在首屏 */
+  /* 手機先讓標題、說明、免註冊標籤與按鈕連成一塊，縮小的成品放到按鈕下方，避免 CTA 被推離首屏 */
   .mc-hero-text { display: contents; }
   .mc-hero-text h1 {
     order: 1;
@@ -2164,8 +2177,8 @@ h1, h2, h3, .btn, .chip-body, .calendar-header h2 { font-weight: 400; }
     font-size: 0.95rem;
     line-height: 1.65;
   }
-  .mc-hero-stack { order: 3; width: min(46%, 160px); margin: 4px auto; }
-  .mc-hero-cta { order: 4; align-items: center; gap: 12px; }
+  .mc-hero-stack { order: 4; width: min(42%, 148px); margin: 8px auto 0; }
+  .mc-hero-cta { order: 3; align-items: center; gap: 12px; }
   .mc-hero-back { top: 5%; }
   .mc-hero-actions { justify-content: center; }
   .mc-hero-actions .btn-lg { height: 42px; min-height: 42px; padding: 0 1.35rem; }
