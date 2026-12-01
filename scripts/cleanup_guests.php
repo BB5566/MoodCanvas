@@ -1,12 +1,54 @@
 <?php
 /**
  * 清除超過 24 小時的未註冊訪客帳號與其資料
+ * 同時清除 logs/ 內累積的速率限制與 AI 額度檔案
  * 將此腳本加入 Cronjob 定期執行 (例如每天一次)：
  * 0 2 * * * php /path/to/project/scripts/cleanup_guests.php
  */
 
 define('BASE_PATH', dirname(__DIR__));
 require_once BASE_PATH . '/config/config.php';
+
+/**
+ * 清除 logs/ 內累積的速率限制與額度檔案
+ * - rate_limit_*、guest_limit_*、admin_login_fail_*：超過 7 天未修改即刪除
+ * - ai_limit_*_*.json：只保留今天日期的檔案（含 ai_limit_global）
+ *
+ * @param string $dir logs 目錄
+ * @return int 刪除的檔案數
+ */
+function cleanupRateLimitFiles($dir) {
+    if (!is_dir($dir)) {
+        return 0;
+    }
+
+    $deleted = 0;
+    $staleCutoff = time() - 7 * 86400;
+
+    foreach (['rate_limit_*', 'guest_limit_*', 'admin_login_fail_*'] as $pattern) {
+        foreach (glob($dir . '/' . $pattern) ?: [] as $file) {
+            if (is_file($file) && filemtime($file) < $staleCutoff) {
+                if (@unlink($file)) {
+                    $deleted++;
+                }
+            }
+        }
+    }
+
+    $todaySuffix = '_' . date('Y-m-d') . '.json';
+    foreach (glob($dir . '/ai_limit_*_*.json') ?: [] as $file) {
+        if (is_file($file) && substr($file, -strlen($todaySuffix)) !== $todaySuffix) {
+            if (@unlink($file)) {
+                $deleted++;
+            }
+        }
+    }
+
+    return $deleted;
+}
+
+$cleanedLimitFiles = cleanupRateLimitFiles(LOGS_PATH);
+echo "清除了 {$cleanedLimitFiles} 個過期的速率限制／AI 額度檔案。\n";
 
 $db = getDbConnection();
 if (!$db) {
