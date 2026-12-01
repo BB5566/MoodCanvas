@@ -25,41 +25,29 @@ class AuthController {
 
     /**
      * 轉移訪客資料到新帳號
-     * 遇到同一天兩邊都有日記，保留正式帳號的，刪除訪客的。
-     * 處理完畢後刪除該訪客帳號。
+     * 同一天可以有多篇，全部直接轉移；轉移後設為不公開，不再出現在訪客牆。
+     * 處理完畢後刪除該訪客帳號；失敗則整段回滾，且不刪除訪客帳號。
      */
     private function migrateGuestData($guestId, $newUserId) {
         $db = getDbConnection();
         if (!$db) return;
 
         try {
-            // 找出該訪客的所有日記
-            $stmt = $db->prepare("SELECT id, diary_date FROM diaries WHERE user_id = ?");
-            $stmt->execute([$guestId]);
-            $guestDiaries = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+            $db->beginTransaction();
 
-            foreach ($guestDiaries as $diary) {
-                // 檢查新帳號在這一天是否已經有日記
-                $checkStmt = $db->prepare("SELECT id FROM diaries WHERE user_id = ? AND diary_date = ?");
-                $checkStmt->execute([$newUserId, $diary['diary_date']]);
-                $existing = $checkStmt->fetch();
-
-                if ($existing) {
-                    // 衝突：保留正式帳號，刪除訪客的
-                    $delStmt = $db->prepare("DELETE FROM diaries WHERE id = ?");
-                    $delStmt->execute([$diary['id']]);
-                } else {
-                    // 無衝突：轉移給新帳號
-                    $updStmt = $db->prepare("UPDATE diaries SET user_id = ? WHERE id = ?");
-                    $updStmt->execute([$newUserId, $diary['id']]);
-                }
-            }
+            // 全部轉移給新帳號，並關閉公開狀態
+            $updStmt = $db->prepare("UPDATE diaries SET user_id = ?, is_public = 0 WHERE user_id = ?");
+            $updStmt->execute([$newUserId, $guestId]);
 
             // 刪除訪客帳號
             $delUserStmt = $db->prepare("DELETE FROM users WHERE id = ?");
             $delUserStmt->execute([$guestId]);
 
+            $db->commit();
         } catch (\PDOException $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
             error_log("Migrate guest data failed: " . $e->getMessage());
         }
     }
