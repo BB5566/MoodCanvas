@@ -237,6 +237,29 @@ class Diary
         }
     }
 
+    /**
+     * 刪除指定使用者所有日記的圖片檔
+     * @param int $userId
+     * @param PDO|null $db 既有連線（交易中請傳入同一條連線）
+     */
+    public static function deleteImagesByUserId($userId, $db = null)
+    {
+        if (!$db) {
+            $db = getDbConnection();
+        }
+        if (!$db) return;
+
+        try {
+            $stmt = $db->prepare("SELECT image_path FROM diaries WHERE user_id = ? AND image_path IS NOT NULL AND image_path <> ''");
+            $stmt->execute([$userId]);
+            foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $imagePath) {
+                self::deleteImageFile($imagePath);
+            }
+        } catch (PDOException $e) {
+            error_log("Failed to delete diary images for user {$userId}: " . $e->getMessage());
+        }
+    }
+
     public function __destruct()
     {
         $this->db = null;
