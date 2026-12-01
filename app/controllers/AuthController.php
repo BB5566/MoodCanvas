@@ -4,6 +4,7 @@
 namespace App\Controllers;
 
 use App\Models\User;
+use App\Models\Diary;
 use Exception;
 
 // 安全輔助層（CSRF 驗證 + 輸入驗證）
@@ -38,6 +39,9 @@ class AuthController {
             // 全部轉移給新帳號，並關閉公開狀態
             $updStmt = $db->prepare("UPDATE diaries SET user_id = ?, is_public = 0 WHERE user_id = ?");
             $updStmt->execute([$newUserId, $guestId]);
+
+            // 清除訪客殘留的日記圖片（使用同一條連線，避免交易中看不到已轉移的資料）
+            Diary::deleteImagesByUserId($guestId, $db);
 
             // 刪除訪客帳號
             $delUserStmt = $db->prepare("DELETE FROM users WHERE id = ?");
@@ -193,6 +197,7 @@ class AuthController {
             $db = getDbConnection();
             if ($db) {
                 try {
+                    Diary::deleteImagesByUserId($_SESSION['user_id'], $db);
                     $delStmt = $db->prepare("DELETE FROM users WHERE id = ?");
                     $delStmt->execute([$_SESSION['user_id']]);
                 } catch (\PDOException $e) {

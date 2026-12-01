@@ -8,6 +8,7 @@
 
 define('BASE_PATH', dirname(__DIR__));
 require_once BASE_PATH . '/config/config.php';
+require_once BASE_PATH . '/app/models/Diary.php';
 
 /**
  * 清除 logs/ 內累積的速率限制與額度檔案
@@ -81,18 +82,8 @@ try {
     // 為了安全起見，這裡使用明確的 DELETE
     $count = 0;
     foreach ($guests as $guestId) {
-        // 找出並刪除日記相關的圖片檔案 (假設需要實體檔案刪除)
-        $diaryStmt = $db->prepare("SELECT image_path FROM diaries WHERE user_id = ? AND image_path IS NOT NULL");
-        $diaryStmt->execute([$guestId]);
-        $imagePaths = $diaryStmt->fetchAll(PDO::FETCH_COLUMN);
-
-        foreach ($imagePaths as $path) {
-            if (empty($path) || strpos($path, 'http') === 0) continue;
-            $localPath = BASE_PATH . '/public/' . ltrim($path, '/');
-            if (file_exists($localPath)) {
-                @unlink($localPath);
-            }
-        }
+        // 刪除日記相關的圖片檔案（與登出、轉移共用同一套邏輯）
+        \App\Models\Diary::deleteImagesByUserId($guestId, $db);
 
         $delUserStmt = $db->prepare("DELETE FROM users WHERE id = ?");
         $delUserStmt->execute([$guestId]);
