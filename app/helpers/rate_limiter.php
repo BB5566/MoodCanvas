@@ -107,12 +107,13 @@ if (!function_exists('enforceRateLimit')) {
     }
 }
 
-if (!function_exists('checkAILimit')) {
+if (!function_exists('tryConsumeAILimit')) {
     /**
-     * AI 額度限制：依據真實 IP 加全站每日上限，防護濫用
-     * @return bool 永遠回傳 true（超過時會先 exit 回傳 JSON）
+     * 嘗試扣一次 AI 額度：依據真實 IP 加全站每日上限，防護濫用。
+     * 額度不足時不中斷請求，回傳 'ip' 或 'global'；成功回傳 'ok'。
+     * @return string
      */
-    function checkAILimit() {
+    function tryConsumeAILimit() {
         $ip = rateLimitClientIp();
         $is_guest = $_SESSION['is_guest'] ?? false;
 
@@ -163,17 +164,8 @@ if (!function_exists('checkAILimit')) {
             }
         }
 
-        if ($entries >= $maxDailyRequests) {
-            http_response_code(429);
-            header('Content-Type: application/json; charset=utf-8');
-            die(json_encode(['success' => false, 'message' => '今天的 AI 試用次數用完了，明天再來，或註冊後繼續寫。']));
-        }
-
-        if ($globalEntries >= $maxGlobalRequests) {
-            http_response_code(429);
-            header('Content-Type: application/json; charset=utf-8');
-            die(json_encode(['success' => false, 'message' => '全站 AI 額度已耗盡，請明天再試。']));
-        }
+        if ($entries >= $maxDailyRequests) return 'ip';
+        if ($globalEntries >= $maxGlobalRequests) return 'global';
 
         // Update both if neither exceeded
         $fhGlobal = @fopen($globalFile, 'c+');
@@ -185,9 +177,7 @@ if (!function_exists('checkAILimit')) {
             if ($currentGlobal >= $maxGlobalRequests) {
                 flock($fhGlobal, LOCK_UN);
                 fclose($fhGlobal);
-                http_response_code(429);
-                header('Content-Type: application/json; charset=utf-8');
-                die(json_encode(['success' => false, 'message' => '全站 AI 額度已耗盡，請明天再試。']));
+                return 'global';
             }
 
             $currentGlobal++;
@@ -218,6 +208,27 @@ if (!function_exists('checkAILimit')) {
             fclose($fh);
         }
 
+        return 'ok';
+    }
+}
+
+if (!function_exists('checkAILimit')) {
+    /**
+     * AI 額度限制：依據真實 IP 加全站每日上限，防護濫用
+     * @return bool 永遠回傳 true（超過時會先 exit 回傳 JSON）
+     */
+    function checkAILimit() {
+        $result = tryConsumeAILimit();
+        if ($result === 'ip') {
+            http_response_code(429);
+            header('Content-Type: application/json; charset=utf-8');
+            die(json_encode(['success' => false, 'message' => '今天的 AI 試用次數用完了，明天再來，或註冊後繼續寫。']));
+        }
+        if ($result === 'global') {
+            http_response_code(429);
+            header('Content-Type: application/json; charset=utf-8');
+            die(json_encode(['success' => false, 'message' => '全站 AI 額度已耗盡，請明天再試。']));
+        }
         return true;
     }
 }

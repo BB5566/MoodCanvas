@@ -177,10 +177,15 @@ class DiaryController
             ]);
 
             if (!isRegisteredUser()) {
-                $public = !empty($diary['image_path'])
-                    && !looksLikeContactOrSpam($validation['title'] . "\n" . $validation['content'])
-                    && aiSaysPublicOk($validation['title'], $validation['content']);
-                $this->diaryModel->update($diary_id, ['is_public' => $public ? 1 : 0]);
+                $changed = $validation['title'] !== ($diary['title'] ?? '')
+                    || $validation['content'] !== ($diary['content'] ?? '');
+                if ($changed) {
+                    $public = !empty($diary['image_path'])
+                        && !looksLikeContactOrSpam($validation['title'] . "\n" . $validation['content'])
+                        && tryConsumeAILimit() === 'ok'
+                        && aiSaysPublicOk($validation['title'], $validation['content']);
+                    $this->diaryModel->update($diary_id, ['is_public' => $public ? 1 : 0]);
+                }
             }
 
             header('Location: ' . APP_URL . '/public/index.php?action=diary_detail&id=' . $diary_id);
