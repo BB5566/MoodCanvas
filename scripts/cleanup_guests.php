@@ -15,14 +15,15 @@ if (!$db) {
 
 try {
     // 找出建立超過 24 小時，且為 guest 帳號的使用者
+    // 跳脫底線，只比對真正的 guest_ 前綴（避免 guests、Guest1 等被誤刪）
     $sql = "SELECT id FROM users
-            WHERE username LIKE 'guest_%'
+            WHERE username LIKE 'guest\_%' ESCAPE '\\'
             AND created_at < DATE_SUB(NOW(), INTERVAL 24 HOUR)";
 
     // 對於 SQLite 的支援 (如果使用 SQLite，NOW() 會報錯，需要換寫法)
     if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
         $sql = "SELECT id FROM users
-                WHERE username LIKE 'guest_%'
+                WHERE username LIKE 'guest\_%' ESCAPE '\\'
                 AND created_at < datetime('now', '-24 hours')";
     }
 
