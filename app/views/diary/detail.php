@@ -32,6 +32,9 @@ if (!empty($imagePath)) {
         $imageUrl = APP_URL . '/public/' . ltrim($imagePath, '/');
     }
 }
+if ($isDemo && !empty($imageUrl)) {
+    $imageUrl .= '?v=20261213a';
+}
 
 $hasImage = !empty($imageUrl);
 $hasQuote = !empty($aiText);

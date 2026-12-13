@@ -1546,9 +1546,22 @@ textarea { resize: vertical; min-height: 100px; }
 }
 .style-chip .chip-body {
   min-height: 44px;
-  padding: 0 15px;
+  gap: 8px;
+  padding: 4px 14px 4px 8px;
   border-radius: var(--border-radius-pill);
   font-size: 0.9rem;
+}
+.style-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex: none;
+}
+.style-swatch--random {
+  padding: 3px;
+  background: rgba(46, 38, 32, 0.06);
+  color: var(--color-ink);
 }
 .chip-group label:active .chip-body { transform: scale(0.92); transition-duration: 0.06s; }
 .mood-chip input:checked + .chip-body {
@@ -2015,19 +2028,21 @@ h1, h2, h3, .btn, .chip-body, .calendar-header h2 { font-weight: 400; }
   .bento-sidebar .bento-card { flex: none; }
 }
 @media (max-width: 640px) {
-  /* 手機不擠厚圓角卡片：日曆改成可橫向滑動，格子維持近方形，照片不再被壓扁 */
-  .bento-calendar { padding: 14px 6px; }
-  .calendar-container { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
-  .calendar { min-width: 532px; gap: 3px; }
+  /* 手機單屏 7 欄方形日曆，不用橫向滑動，點任意空格即可新增 */
+  .bento-calendar { padding: 14px 8px; }
+  .calendar-container { overflow-x: visible; padding-bottom: 0; }
+  .calendar { min-width: 0; gap: 4px; }
   .calendar td {
-    height: 72px;
-    border-radius: 6px;
-    background: transparent;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    background: var(--color-background);
     box-shadow: inset 0 0 0 1px var(--color-border-light);
   }
-  .calendar td.other-month { box-shadow: none; }
-  .calendar td.today { box-shadow: inset 0 0 0 2px var(--c-select); }
-  .diary-entry, .no-diary, .multiple-diaries, .diary-thumb { border-radius: 6px; }
+  .calendar td.other-month { background: transparent; box-shadow: none; }
+  .calendar td.today { background: var(--c-select-soft); box-shadow: inset 0 0 0 2px var(--c-select); }
+  .diary-entry, .no-diary, .multiple-diaries, .diary-thumb { border-radius: 10px; }
+  .add-diary-btn { width: 22px; height: 22px; font-size: 0.9rem; }
   .day-number { top: 2px; left: 2px; min-width: 16px; height: 16px; padding: 0 3px; font-size: 0.68rem; }
   .calendar td:has(.diary-thumb) .day-number {
     top: 2px;
@@ -2122,19 +2137,7 @@ h1, h2, h3, .btn, .chip-body, .calendar-header h2 { font-weight: 400; }
   border-width: 2px;
   border-radius: var(--border-radius-pill);
 }
-.mc-hero-actions .btn-primary {
-  background: #B94E0C;
-  border-color: #B94E0C;
-  color: #FFFFFF;
-  box-shadow: 0 3px 0 #8A3908;
-}
-@media (hover: hover) {
-  .mc-hero-actions .btn-primary:hover {
-    background: #A6450A;
-    border-color: #A6450A;
-    color: #FFFFFF;
-  }
-}
+/* 主按鈕沿用全站 --c-action（#FF8A3D）與深褐字，確保全站主行動與對比一致 */
 /* 次要行動改成透明外框，拉開與橘色主按鈕的層級 */
 .mc-hero-actions .btn-secondary {
   background: transparent;
@@ -2156,29 +2159,29 @@ h1, h2, h3, .btn, .chip-body, .calendar-header h2 { font-weight: 400; }
 @media (max-width: 640px) {
   .mc-hero {
     grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 24px 18px 32px;
+    gap: 14px;
+    padding: 24px 18px 28px;
     border-radius: 24px;
     text-align: center;
   }
-  /* 手機格子小：空白日子點格子就能寫，「+」只留在今天 */
-  .calendar td:not(.today) .add-diary-btn { opacity: 0; }
-  /* 手機先讓標題、說明、免註冊標籤與按鈕連成一塊，縮小的成品放到按鈕下方，避免 CTA 被推離首屏 */
+  /* 手機保留淡淡的 + 提示空白格可點擊新增 */
+  .calendar td:not(.today) .add-diary-btn { opacity: 0.72; }
+  /* 手機先讓標題緊接縮小拍立得預覽，再接說明與主按鈕，第一眼看見成品效果 */
   .mc-hero-text { display: contents; }
   .mc-hero-text h1 {
     order: 1;
     margin-bottom: 0;
     font-size: clamp(1.55rem, 6.5vw, 1.9rem);
   }
+  .mc-hero-stack { order: 2; width: min(44%, 152px); margin: 4px auto; }
   .mc-hero-text p {
-    order: 2;
+    order: 3;
     max-width: 24em;
     margin: 0 auto;
     font-size: 0.95rem;
     line-height: 1.65;
   }
-  .mc-hero-stack { order: 4; width: min(42%, 148px); margin: 8px auto 0; }
-  .mc-hero-cta { order: 3; align-items: center; gap: 12px; }
+  .mc-hero-cta { order: 4; align-items: center; gap: 12px; }
   .mc-hero-back { top: 5%; }
   .mc-hero-actions { justify-content: center; }
   .mc-hero-actions .btn-lg { height: 42px; min-height: 42px; padding: 0 1.35rem; }

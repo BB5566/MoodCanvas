@@ -71,10 +71,10 @@ if (isset($diaries)) {
     <section class="mc-hero" aria-labelledby="mc-hero-title">
         <!-- 三張範例拍立得疊在一起：最上面那張可以點進去看 -->
         <div class="mc-hero-stack">
-            <img class="mc-hero-back mc-hero-back--l" src="<?php echo APP_URL; ?>/public/assets/images/demo/demo-6.jpg" width="768" height="768" alt="" aria-hidden="true">
-            <img class="mc-hero-back mc-hero-back--r" src="<?php echo APP_URL; ?>/public/assets/images/demo/demo-4.jpg" width="768" height="768" alt="" aria-hidden="true">
+            <img class="mc-hero-back mc-hero-back--l" src="<?php echo APP_URL; ?>/public/assets/images/demo/demo-6.jpg?v=20261213a" width="768" height="768" alt="" aria-hidden="true">
+            <img class="mc-hero-back mc-hero-back--r" src="<?php echo APP_URL; ?>/public/assets/images/demo/demo-4.jpg?v=20261213a" width="768" height="768" alt="" aria-hidden="true">
             <a class="mc-hero-card" href="index.php?action=diary_detail&id=-1&year=<?php echo (int) $year; ?>&month=<?php echo (int) $month; ?>">
-                <img src="<?php echo APP_URL; ?>/public/assets/images/demo/demo-1.jpg" width="768" height="768"
+                <img src="<?php echo APP_URL; ?>/public/assets/images/demo/demo-1.jpg?v=20261213a" width="768" height="768"
                      alt="範例：AI 讀完「早餐店阿姨記得我」這篇日記畫的圖">
                 <span class="mc-hero-cap">早餐店阿姨記得我</span>
             </a>
@@ -161,6 +161,9 @@ if (isset($diaries)) {
                                     if (!empty($imagePath)) {
                                         // 構建圖片 URL（如果是相對路徑則補上 public）
                                         $imgUrl = (strpos($imagePath, 'http') === 0) ? $imagePath : (strpos($imagePath, 'public/') === 0 ? APP_URL . '/' . $imagePath : APP_URL . '/public/' . $imagePath);
+                                        if (!empty($diary['is_demo'])) {
+                                            $imgUrl .= '?v=20261213a';
+                                        }
                                         echo "<a href='{$detailLink}' class='diary-entry diary-entry--photo mood-{$moodSlug}' title='{$diaryTitle}' aria-label='查看日記：{$diaryTitle}'>";
                                         echo "<img class='diary-thumb' loading='lazy' src='" . htmlspecialchars($imgUrl) . "' alt='{$diaryTitle} 縮圖'/>";
                                         echo "</a>";

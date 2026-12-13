@@ -76,7 +76,21 @@ require_once BASE_PATH . '/app/views/layout/header.php';
                 foreach ($styles as $value => $name): ?>
                     <label class="style-chip">
                         <input type="radio" name="image_style" value="<?php echo $value; ?>"<?php echo $value === 'handdrawn' ? ' checked' : ''; ?>>
-                        <span class="chip-body"><?php echo $name; ?></span>
+                        <span class="chip-body">
+                            <?php if ($value === 'random'): ?>
+                                <svg class="style-swatch style-swatch--random" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="4" y="4" width="16" height="16" rx="4"/>
+                                    <circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/>
+                                    <circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none"/>
+                                    <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+                                    <circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none"/>
+                                    <circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none"/>
+                                </svg>
+                            <?php else: ?>
+                                <img class="style-swatch" src="<?php echo APP_URL; ?>/public/assets/images/styles/<?php echo $value; ?>.webp?v=20261213a" width="24" height="24" alt="" loading="lazy">
+                            <?php endif; ?>
+                            <span><?php echo $name; ?></span>
+                        </span>
                     </label>
                 <?php endforeach; ?>
             </div>
