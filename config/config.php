@@ -40,6 +40,7 @@ function loadEnvFile($path)
 
 // 載入 .env 檔案
 loadEnvFile(dirname(__DIR__) . '/.env');
+date_default_timezone_set(getenv('APP_TZ') ?: 'Asia/Taipei');
 // 將資料庫設定定義成常數，確保 Diary.php 能正確取得
 if (isset($_ENV['DB_HOST'])) define('DB_HOST', $_ENV['DB_HOST']);
 if (isset($_ENV['DB_NAME'])) define('DB_NAME', $_ENV['DB_NAME']);
