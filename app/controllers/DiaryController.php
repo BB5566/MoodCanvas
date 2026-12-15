@@ -80,10 +80,10 @@ class DiaryController
 
     private function saveDiary()
     {
-        // CSRF 驗證
+        // CSRF 驗證：session 過期時把剛剛寫的內容帶回表單，不要讓整篇日記消失
         $token = $_POST['csrf_token'] ?? '';
         if (!validateCsrfToken($token)) {
-            $this->showError('安全驗證失敗，請重新整理頁面');
+            $this->showCreateForm('安全驗證失敗，請重新整理頁面後再送出一次', $_POST);
             return;
         }
 
@@ -598,7 +598,7 @@ class DiaryController
     // ============================================================
     // 內部：顯示表單／錯誤
     // ============================================================
-    private function showCreateForm()
+    private function showCreateForm($error = null, $old = [])
     {
         $aiRemaining = isRegisteredUser() ? null : aiLimitRemaining(); // 訪客看得到今天還能試幾次
         $pageTitle = '新增日記';

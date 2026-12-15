@@ -78,6 +78,9 @@ gcp-service-account.json
 database/*.sqlite
 database/*.db
 
+# PHP session 檔案
+database/sessions/
+
 # 但保留 schema 檔案
 !database/schema.sql
 !database/schema.sqlite.sql
