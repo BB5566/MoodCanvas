@@ -8,6 +8,16 @@ $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
     || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
     || str_starts_with(getenv('APP_URL') ?: '', 'https://');
 
+// session 存活時間與主站一致（一天），並改放具名資料卷，避免閒置被回收或容器重建後登出
+$sessionDir = dirname(__DIR__) . '/database/sessions';
+if (!is_dir($sessionDir)) {
+    @mkdir($sessionDir, 0770, true);
+}
+ini_set('session.gc_maxlifetime', 86400);
+if (is_dir($sessionDir) && is_writable($sessionDir)) {
+    ini_set('session.save_path', $sessionDir);
+}
+
 session_set_cookie_params([
     'httponly' => true,
     'secure'   => $isHttps,

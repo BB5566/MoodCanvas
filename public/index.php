@@ -9,6 +9,17 @@ require_once __DIR__ . '/../app/helpers/error_handler.php';
 //    session_start() 實際於下方 config.php 內執行，會套用此處參數。
 //    secure 依環境動態判斷：正式環境（HTTPS）→ true；本機 HTTP 開發 → false，
 //    避免 cookie secure=true 在 HTTP 下導致 session 失效。
+//    session 存活時間與 cookie 一致（一天），並改放具名資料卷，避免閒置 24 分鐘被回收、
+//    或容器重建後所有人被登出。
+$sessionDir = dirname(__DIR__) . '/database/sessions';
+if (!is_dir($sessionDir)) {
+    @mkdir($sessionDir, 0770, true);
+}
+ini_set('session.gc_maxlifetime', 86400);
+if (is_dir($sessionDir) && is_writable($sessionDir)) {
+    ini_set('session.save_path', $sessionDir);
+}
+
 $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
     || (($_SERVER['SERVER_PORT'] ?? '') == 443)
     || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')

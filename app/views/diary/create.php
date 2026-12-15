@@ -3,6 +3,14 @@
 
 $pageTitle = '寫下心情';
 $metaDescription = '寫下今天的心情，AI 會讀你的日記，畫成一張拍立得、再寫一句話給你。';
+
+$old = $old ?? [];
+$oldTitle = (string) ($old['title'] ?? '');
+$oldContent = (string) ($old['content'] ?? '');
+$oldDate = (string) ($old['diary_date'] ?? ($_GET['date'] ?? date('Y-m-d')));
+$oldMood = (string) ($old['mood'] ?? '😊');
+$oldStyle = (string) ($old['image_style'] ?? 'handdrawn');
+
 require_once BASE_PATH . '/app/views/layout/header.php';
 ?>
 
@@ -27,7 +35,7 @@ require_once BASE_PATH . '/app/views/layout/header.php';
         <div class="form-group">
             <label for="diary_date">日期</label>
             <input type="date" id="diary_date" name="diary_date"
-                   value="<?php echo htmlspecialchars($_GET['date'] ?? date('Y-m-d'), ENT_QUOTES); ?>"
+                   value="<?php echo htmlspecialchars($oldDate, ENT_QUOTES); ?>"
                    max="<?php echo date('Y-m-d'); ?>" required>
         </div>
 
@@ -41,7 +49,7 @@ require_once BASE_PATH . '/app/views/layout/header.php';
                 $first = true;
                 foreach ($moods as $emoji => $name): ?>
                     <label class="mood-chip mood-<?php echo moodSlug($emoji); ?>">
-                        <input type="radio" name="mood" value="<?php echo $emoji; ?>"<?php echo $first ? ' checked required' : ''; ?>>
+                        <input type="radio" name="mood" value="<?php echo $emoji; ?>"<?php echo $emoji === $oldMood ? ' checked' : ''; ?><?php echo $first ? ' required' : ''; ?>>
                         <span class="chip-body"><?php echo $name; ?></span>
                     </label>
                 <?php $first = false; endforeach; ?>
@@ -52,6 +60,7 @@ require_once BASE_PATH . '/app/views/layout/header.php';
         <div class="form-group">
             <label for="title">標題 <span class="optional-tag">選填</span></label>
             <input type="text" id="title" name="title" 
+                   value="<?php echo htmlspecialchars($oldTitle, ENT_QUOTES); ?>"
                    placeholder="今天過得如何？" maxlength="50">
         </div>
 
@@ -60,8 +69,8 @@ require_once BASE_PATH . '/app/views/layout/header.php';
             <label for="content">日記內容 <span class="required-star">*</span></label>
             <textarea id="content" name="content" rows="6" 
                       placeholder="在這裡寫下你的故事、想法或感受..."
-                      required maxlength="1000"></textarea>
-            <div class="char-count" id="content-char-count">0 / 1000</div>
+                      required maxlength="1000"><?php echo htmlspecialchars($oldContent, ENT_QUOTES); ?></textarea>
+            <div class="char-count" id="content-char-count"><?php echo mb_strlen($oldContent); ?> / 1000</div>
         </div>
 
         <!-- 畫風：同樣一點就選 -->
@@ -75,7 +84,7 @@ require_once BASE_PATH . '/app/views/layout/header.php';
                            'pixel-art' => '像素遊戲', 'ink-wash' => '水墨', 'random' => '讓 AI 自己決定'];
                 foreach ($styles as $value => $name): ?>
                     <label class="style-chip">
-                        <input type="radio" name="image_style" value="<?php echo $value; ?>"<?php echo $value === 'handdrawn' ? ' checked' : ''; ?>>
+                        <input type="radio" name="image_style" value="<?php echo $value; ?>"<?php echo $value === $oldStyle ? ' checked' : ''; ?>>
                         <span class="chip-body">
                             <?php if ($value === 'random'): ?>
                                 <svg class="style-swatch style-swatch--random" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

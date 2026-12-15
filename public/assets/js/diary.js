@@ -18,7 +18,56 @@ document.addEventListener('DOMContentLoaded', function () {
     // ================================================================
     var diaryForm = document.getElementById('diary-form');
     if (diaryForm) {
+        // 草稿暫存在瀏覽器：重新整理或不小心關掉分頁，回來還能把內容補回來
+        var draftKey = 'moodcanvas_diary_draft';
+        var titleInput = document.getElementById('title');
+        var dateInput = document.getElementById('diary_date');
+
+        function readDraft() {
+            try {
+                return JSON.parse(localStorage.getItem(draftKey) || 'null');
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveDraft() {
+            if (!titleInput || !contentTextarea) return;
+            var mood = diaryForm.querySelector('input[name="mood"]:checked');
+            var style = diaryForm.querySelector('input[name="image_style"]:checked');
+            try {
+                localStorage.setItem(draftKey, JSON.stringify({
+                    title: titleInput.value,
+                    content: contentTextarea.value,
+                    diary_date: dateInput ? dateInput.value : '',
+                    mood: mood ? mood.value : '',
+                    image_style: style ? style.value : ''
+                }));
+            } catch (e) {}
+        }
+
+        // 表單已經有伺服器帶回來的內容（例如 CSRF 失敗）就不覆蓋
+        var draft = readDraft();
+        if (draft && titleInput && contentTextarea && !titleInput.value && !contentTextarea.value) {
+            titleInput.value = draft.title || '';
+            contentTextarea.value = draft.content || '';
+            if (dateInput && draft.diary_date) dateInput.value = draft.diary_date;
+            if (draft.mood) {
+                var moodRadio = diaryForm.querySelector('input[name="mood"][value="' + draft.mood + '"]');
+                if (moodRadio) moodRadio.checked = true;
+            }
+            if (draft.image_style) {
+                var styleRadio = diaryForm.querySelector('input[name="image_style"][value="' + draft.image_style + '"]');
+                if (styleRadio) styleRadio.checked = true;
+            }
+            contentTextarea.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+
+        diaryForm.addEventListener('input', saveDraft);
+        diaryForm.addEventListener('change', saveDraft);
+
         diaryForm.addEventListener('submit', function () {
+            try { localStorage.removeItem(draftKey); } catch (e) {}
             var btn = document.getElementById('submit-diary-btn');
             if (!btn) return;
             btn.disabled = true;
@@ -42,7 +91,7 @@ document.addEventListener('DOMContentLoaded', function () {
             next = (next + 1) % samples.length;
             document.getElementById('title').value = pick[0];
             contentTextarea.value = pick[2];
-            contentTextarea.dispatchEvent(new Event('input')); // 更新字數
+            contentTextarea.dispatchEvent(new Event('input', { bubbles: true })); // 更新字數與草稿
             var moodInput = document.querySelector('input[name="mood"][value="' + pick[1] + '"]');
             if (moodInput) moodInput.checked = true;
         });

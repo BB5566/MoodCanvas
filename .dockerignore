@@ -6,3 +6,4 @@ public/storage/generated_images/
 public/storage/
 .git
 database/*.sqlite
+database/sessions/
