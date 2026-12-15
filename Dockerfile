@@ -1,5 +1,7 @@
 FROM php:8.2-apache
-RUN apt-get update && apt-get install -y cron libjpeg-dev libpng-dev && rm -rf /var/lib/apt/lists/*
+ENV TZ=Asia/Taipei
+RUN echo 'date.timezone=Asia/Taipei' > /usr/local/etc/php/conf.d/timezone.ini
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y cron libjpeg-dev libpng-dev tzdata && rm -rf /var/lib/apt/lists/*
 RUN docker-php-ext-configure gd --with-jpeg && docker-php-ext-install gd
 RUN docker-php-ext-install pdo_mysql
 RUN a2enmod rewrite

@@ -61,13 +61,13 @@ try {
     // 跳脫底線，只比對真正的 guest_ 前綴（避免 guests、Guest1 等被誤刪）
     $sql = "SELECT id FROM users
             WHERE username LIKE 'guest\_%' ESCAPE '\\'
-            AND created_at < DATE_SUB(NOW(), INTERVAL 24 HOUR)";
+            AND created_at < DATE_SUB(CURRENT_TIMESTAMP, INTERVAL 24 HOUR)";
 
     // 對於 SQLite 的支援 (如果使用 SQLite，NOW() 會報錯，需要換寫法)
     if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
         $sql = "SELECT id FROM users
                 WHERE username LIKE 'guest\_%' ESCAPE '\\'
-                AND created_at < datetime('now', '-24 hours')";
+                AND created_at < datetime(CURRENT_TIMESTAMP, '-24 hours')";
     }
 
     $stmt = $db->query($sql);
