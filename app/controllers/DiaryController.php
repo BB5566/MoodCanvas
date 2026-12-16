@@ -170,22 +170,28 @@ class DiaryController
                 return;
             }
 
-            $this->diaryModel->update($diary_id, [
+            // 訪客內容有變動時，先在同一次 UPDATE 設回不公開，避免審查前新內容就上訪客牆
+            $changed = !isRegisteredUser() && (
+                $validation['title'] !== ($diary['title'] ?? '')
+                || $validation['content'] !== ($diary['content'] ?? '')
+            );
+
+            $updateData = [
                 'title' => $validation['title'],
                 'content' => $validation['content'],
                 'mood' => $validation['mood'],
-            ]);
+            ];
+            if ($changed) {
+                $updateData['is_public'] = 0;
+            }
+            $this->diaryModel->update($diary_id, $updateData);
 
-            if (!isRegisteredUser()) {
-                $changed = $validation['title'] !== ($diary['title'] ?? '')
-                    || $validation['content'] !== ($diary['content'] ?? '');
-                if ($changed) {
-                    $public = !empty($diary['image_path'])
-                        && !looksLikeContactOrSpam($validation['title'] . "\n" . $validation['content'])
-                        && tryConsumeAILimit() === 'ok'
-                        && aiSaysPublicOk($validation['title'], $validation['content']);
-                    $this->diaryModel->update($diary_id, ['is_public' => $public ? 1 : 0]);
-                }
+            if ($changed) {
+                $public = !empty($diary['image_path'])
+                    && !looksLikeContactOrSpam($validation['title'] . "\n" . $validation['content'])
+                    && tryConsumeAILimit() === 'ok'
+                    && aiSaysPublicOk($validation['title'], $validation['content']);
+                $this->diaryModel->update($diary_id, ['is_public' => $public ? 1 : 0]);
             }
 
             header('Location: ' . APP_URL . '/public/index.php?action=diary_detail&id=' . $diary_id);
