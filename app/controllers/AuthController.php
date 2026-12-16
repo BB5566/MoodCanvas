@@ -7,9 +7,10 @@ use App\Models\User;
 use App\Models\Diary;
 use Exception;
 
-// 安全輔助層（CSRF 驗證 + 輸入驗證）
+// 安全輔助層（CSRF 驗證 + 輸入驗證 + 登入失敗限制）
 require_once __DIR__ . '/../helpers/csrf.php';
 require_once __DIR__ . '/../helpers/validator.php';
+require_once __DIR__ . '/../helpers/rate_limiter.php';
 
 class AuthController {
 
@@ -156,9 +157,22 @@ class AuthController {
                 return;
             }
 
+            // 登入失敗限制：同一 IP 15 分鐘內失敗 20 次，或同一帳號失敗 10 次即暫時拒絕。
+            // 驗密碼前只檢查次數，不寫入；確定密碼錯誤才記錄失敗。
+            $clientIp   = rateLimitClientIp();
+            $accountKey = mb_strtolower($username);
+            if (getLoginFailureCount('ip', $clientIp) >= 20
+                || getLoginFailureCount('user', $accountKey) >= 10) {
+                $this->showError('登入失敗次數過多，請約 15 分鐘後再試。');
+                return;
+            }
+
             try {
                 $user = $this->userModel->findByUsername($username);
                 if ($user && password_verify($password, $user['password_hash'])) {
+
+                    // 登入成功，只清除帳號失敗紀錄；IP 紀錄保留至 15 分鐘過期，且不增加次數
+                    clearLoginFailures('user', $accountKey);
 
                     // 如果目前是訪客，先記下訪客 ID 進行轉移
                     if (!empty($_SESSION['is_guest']) && isset($_SESSION['user_id'])) {
@@ -175,6 +189,9 @@ class AuthController {
                     header('Location: index.php?action=home');
                     exit;
                 } else {
+                    // 確定驗證失敗（含找不到帳號）：IP 與帳號各記一次失敗
+                    addLoginFailure('ip', $clientIp);
+                    addLoginFailure('user', $accountKey);
                     $this->showError('使用者名稱或密碼錯誤。');
                 }
             } catch (Exception $e) {
