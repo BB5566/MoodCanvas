@@ -157,11 +157,12 @@ class AuthController {
                 return;
             }
 
-            // 登入失敗限制：同一 IP 15 分鐘內失敗 5 次，或同一帳號失敗 10 次即暫時拒絕
+            // 登入失敗限制：同一 IP 15 分鐘內失敗 5 次，或同一帳號失敗 10 次即暫時拒絕。
+            // 在驗密碼前於同一鎖內檢查並記錄本次嘗試，避免併發請求繞過上限。
             $clientIp   = rateLimitClientIp();
             $accountKey = mb_strtolower($username);
-            if (getLoginFailureCount('ip', $clientIp) >= 5
-                || getLoginFailureCount('user', $accountKey) >= 10) {
+            if (!checkAndAddLoginAttempt('ip', $clientIp, 5)
+                || !checkAndAddLoginAttempt('user', $accountKey, 10)) {
                 $this->showError('登入失敗次數過多，請約 15 分鐘後再試。');
                 return;
             }
@@ -170,8 +171,7 @@ class AuthController {
                 $user = $this->userModel->findByUsername($username);
                 if ($user && password_verify($password, $user['password_hash'])) {
 
-                    // 登入成功，清除失敗紀錄
-                    clearLoginFailures('ip', $clientIp);
+                    // 登入成功，只清除帳號失敗紀錄；IP 紀錄保留至 15 分鐘過期
                     clearLoginFailures('user', $accountKey);
 
                     // 如果目前是訪客，先記下訪客 ID 進行轉移
@@ -189,9 +189,7 @@ class AuthController {
                     header('Location: index.php?action=home');
                     exit;
                 } else {
-                    // 登入失敗，IP 與帳號各記一次
-                    addLoginFailure('ip', $clientIp);
-                    addLoginFailure('user', $accountKey);
+                    // 登入嘗試已於驗密碼前記錄
                     $this->showError('使用者名稱或密碼錯誤。');
                 }
             } catch (Exception $e) {

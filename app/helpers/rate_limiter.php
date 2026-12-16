@@ -123,69 +123,48 @@ if (!function_exists('loginFailureFile')) {
     }
 }
 
-if (!function_exists('getLoginFailureCount')) {
+if (!function_exists('checkAndAddLoginAttempt')) {
     /**
-     * 取得 15 分鐘內的登入失敗次數。
+     * 在單一 LOCK_EX 區段內完成：讀取、清除 15 分鐘前紀錄、判斷是否超過上限，
+     * 未超過時先記錄一次嘗試。回傳是否放行。
      * @param string $scope 'ip' 或 'user'
      * @param string $key
-     * @return int
+     * @param int    $max   15 分鐘內允許的最大嘗試次數
+     * @return bool
      */
-    function getLoginFailureCount($scope, $key) {
+    function checkAndAddLoginAttempt($scope, $key, $max) {
         $file = loginFailureFile($scope, $key);
-        $entries = [];
-        if (is_file($file)) {
-            $fh = @fopen($file, 'r');
-            if ($fh) {
-                if (flock($fh, LOCK_SH)) {
-                    $raw = stream_get_contents($fh);
-                    flock($fh, LOCK_UN);
-                    $decoded = json_decode($raw, true);
-                    if (is_array($decoded)) {
-                        $entries = array_values($decoded);
-                    }
-                }
-                fclose($fh);
-            }
-        }
-        $cutoff = time() - 900;
-        return count(array_filter($entries, function ($ts) use ($cutoff) {
-            return is_int($ts) && $ts > $cutoff;
-        }));
-    }
-}
-
-if (!function_exists('addLoginFailure')) {
-    /**
-     * 記錄一次登入失敗，回傳 15 分鐘內的累計次數。
-     * @param string $scope 'ip' 或 'user'
-     * @param string $key
-     * @return int
-     */
-    function addLoginFailure($scope, $key) {
-        $file = loginFailureFile($scope, $key);
-        $entries = [];
+        $allowed = true;
         $fh = @fopen($file, 'c+');
         if ($fh) {
             if (flock($fh, LOCK_EX)) {
+                $entries = [];
                 $raw = stream_get_contents($fh);
                 $decoded = json_decode($raw, true);
                 if (is_array($decoded)) {
                     $entries = array_values($decoded);
                 }
-                $cutoff = time() - 900;
+                $now = time();
+                $cutoff = $now - 900;
                 $entries = array_values(array_filter($entries, function ($ts) use ($cutoff) {
                     return is_int($ts) && $ts > $cutoff;
                 }));
-                $entries[] = time();
+                if (count($entries) >= $max) {
+                    $allowed = false;
+                } else {
+                    $entries[] = $now;
+                }
                 ftruncate($fh, 0);
                 rewind($fh);
                 fwrite($fh, json_encode($entries));
                 fflush($fh);
                 flock($fh, LOCK_UN);
+            } else {
+                $allowed = true;
             }
             fclose($fh);
         }
-        return count($entries);
+        return $allowed;
     }
 }
 
