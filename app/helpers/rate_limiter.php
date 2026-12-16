@@ -107,6 +107,102 @@ if (!function_exists('enforceRateLimit')) {
     }
 }
 
+if (!function_exists('loginFailureFile')) {
+    /**
+     * 登入失敗紀錄檔路徑（依 scope + 識別值分檔）。
+     * @param string $scope 'ip' 或 'user'
+     * @param string $key   客戶端 IP 或使用者名稱
+     * @return string
+     */
+    function loginFailureFile($scope, $key) {
+        $dir = defined('LOGS_PATH') ? LOGS_PATH : sys_get_temp_dir();
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+        return $dir . '/login_fail_' . $scope . '_' . md5($key) . '.json';
+    }
+}
+
+if (!function_exists('getLoginFailureCount')) {
+    /**
+     * 取得 15 分鐘內的登入失敗次數。
+     * @param string $scope 'ip' 或 'user'
+     * @param string $key
+     * @return int
+     */
+    function getLoginFailureCount($scope, $key) {
+        $file = loginFailureFile($scope, $key);
+        $entries = [];
+        if (is_file($file)) {
+            $fh = @fopen($file, 'r');
+            if ($fh) {
+                if (flock($fh, LOCK_SH)) {
+                    $raw = stream_get_contents($fh);
+                    flock($fh, LOCK_UN);
+                    $decoded = json_decode($raw, true);
+                    if (is_array($decoded)) {
+                        $entries = array_values($decoded);
+                    }
+                }
+                fclose($fh);
+            }
+        }
+        $cutoff = time() - 900;
+        return count(array_filter($entries, function ($ts) use ($cutoff) {
+            return is_int($ts) && $ts > $cutoff;
+        }));
+    }
+}
+
+if (!function_exists('addLoginFailure')) {
+    /**
+     * 記錄一次登入失敗，回傳 15 分鐘內的累計次數。
+     * @param string $scope 'ip' 或 'user'
+     * @param string $key
+     * @return int
+     */
+    function addLoginFailure($scope, $key) {
+        $file = loginFailureFile($scope, $key);
+        $entries = [];
+        $fh = @fopen($file, 'c+');
+        if ($fh) {
+            if (flock($fh, LOCK_EX)) {
+                $raw = stream_get_contents($fh);
+                $decoded = json_decode($raw, true);
+                if (is_array($decoded)) {
+                    $entries = array_values($decoded);
+                }
+                $cutoff = time() - 900;
+                $entries = array_values(array_filter($entries, function ($ts) use ($cutoff) {
+                    return is_int($ts) && $ts > $cutoff;
+                }));
+                $entries[] = time();
+                ftruncate($fh, 0);
+                rewind($fh);
+                fwrite($fh, json_encode($entries));
+                fflush($fh);
+                flock($fh, LOCK_UN);
+            }
+            fclose($fh);
+        }
+        return count($entries);
+    }
+}
+
+if (!function_exists('clearLoginFailures')) {
+    /**
+     * 登入成功後清除該 scope + 識別值的失敗紀錄。
+     * @param string $scope 'ip' 或 'user'
+     * @param string $key
+     */
+    function clearLoginFailures($scope, $key) {
+        $file = loginFailureFile($scope, $key);
+        if (is_file($file)) {
+            @unlink($file);
+        }
+    }
+}
+
 if (!function_exists('tryConsumeAILimit')) {
     /**
      * 嘗試扣一次 AI 額度：依據真實 IP 加全站每日上限，防護濫用。

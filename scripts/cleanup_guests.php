@@ -12,7 +12,7 @@ require_once BASE_PATH . '/app/models/Diary.php';
 
 /**
  * 清除 logs/ 內累積的速率限制與額度檔案
- * - rate_limit_*、guest_limit_*、admin_login_fail_*：超過 7 天未修改即刪除
+ * - rate_limit_*、guest_limit_*、admin_login_fail_*、login_fail_*：超過 7 天未修改即刪除
  * - ai_limit_*_*.json：只保留今天日期的檔案（含 ai_limit_global）
  *
  * @param string $dir logs 目錄
@@ -26,7 +26,7 @@ function cleanupRateLimitFiles($dir) {
     $deleted = 0;
     $staleCutoff = time() - 7 * 86400;
 
-    foreach (['rate_limit_*', 'guest_limit_*', 'admin_login_fail_*'] as $pattern) {
+    foreach (['rate_limit_*', 'guest_limit_*', 'admin_login_fail_*', 'login_fail_*'] as $pattern) {
         foreach (glob($dir . '/' . $pattern) ?: [] as $file) {
             if (is_file($file) && filemtime($file) < $staleCutoff) {
                 if (@unlink($file)) {
