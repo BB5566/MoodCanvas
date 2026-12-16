@@ -123,48 +123,72 @@ if (!function_exists('loginFailureFile')) {
     }
 }
 
-if (!function_exists('checkAndAddLoginAttempt')) {
+if (!function_exists('getLoginFailureCount')) {
     /**
-     * 在單一 LOCK_EX 區段內完成：讀取、清除 15 分鐘前紀錄、判斷是否超過上限，
-     * 未超過時先記錄一次嘗試。回傳是否放行。
-     * @param string $scope 'ip' 或 'user'
+     * 讀取 15 分鐘內的登入失敗次數（只檢查，不寫入）。
+     * @param string $scope  'ip' 或 'user'
      * @param string $key
-     * @param int    $max   15 分鐘內允許的最大嘗試次數
-     * @return bool
+     * @param int    $window 視窗秒數（預設 900）
+     * @return int
      */
-    function checkAndAddLoginAttempt($scope, $key, $max) {
+    function getLoginFailureCount($scope, $key, $window = 900) {
         $file = loginFailureFile($scope, $key);
-        $allowed = true;
-        $fh = @fopen($file, 'c+');
+        if (!is_file($file)) {
+            return 0;
+        }
+        $cutoff = time() - $window;
+        $count = 0;
+        $fh = @fopen($file, 'r');
         if ($fh) {
-            if (flock($fh, LOCK_EX)) {
-                $entries = [];
-                $raw = stream_get_contents($fh);
-                $decoded = json_decode($raw, true);
+            if (flock($fh, LOCK_SH)) {
+                $decoded = json_decode(stream_get_contents($fh), true);
                 if (is_array($decoded)) {
-                    $entries = array_values($decoded);
+                    foreach ($decoded as $ts) {
+                        if (is_int($ts) && $ts > $cutoff) {
+                            $count++;
+                        }
+                    }
                 }
-                $now = time();
-                $cutoff = $now - 900;
-                $entries = array_values(array_filter($entries, function ($ts) use ($cutoff) {
-                    return is_int($ts) && $ts > $cutoff;
-                }));
-                if (count($entries) >= $max) {
-                    $allowed = false;
-                } else {
-                    $entries[] = $now;
-                }
-                ftruncate($fh, 0);
-                rewind($fh);
-                fwrite($fh, json_encode($entries));
-                fflush($fh);
                 flock($fh, LOCK_UN);
-            } else {
-                $allowed = true;
             }
             fclose($fh);
         }
-        return $allowed;
+        return $count;
+    }
+}
+
+if (!function_exists('addLoginFailure')) {
+    /**
+     * 記錄一次登入失敗（讀取、清除 15 分鐘前紀錄、寫回）。
+     * @param string $scope  'ip' 或 'user'
+     * @param string $key
+     * @param int    $window 視窗秒數（預設 900）
+     */
+    function addLoginFailure($scope, $key, $window = 900) {
+        $file = loginFailureFile($scope, $key);
+        $fh = @fopen($file, 'c+');
+        if (!$fh) {
+            return;
+        }
+        if (flock($fh, LOCK_EX)) {
+            $entries = [];
+            $decoded = json_decode(stream_get_contents($fh), true);
+            if (is_array($decoded)) {
+                $entries = array_values($decoded);
+            }
+            $now = time();
+            $cutoff = $now - $window;
+            $entries = array_values(array_filter($entries, function ($ts) use ($cutoff) {
+                return is_int($ts) && $ts > $cutoff;
+            }));
+            $entries[] = $now;
+            ftruncate($fh, 0);
+            rewind($fh);
+            fwrite($fh, json_encode($entries));
+            fflush($fh);
+            flock($fh, LOCK_UN);
+        }
+        fclose($fh);
     }
 }
 
