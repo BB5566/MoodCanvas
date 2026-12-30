@@ -1,5 +1,5 @@
 /* public/assets/css/style.css */
-/* 字體改由 header.php 以 <link rel="preconnect"> + stylesheet 載入，避免 @import 阻塞渲染 */
+/* 不再向 Google Fonts 載入外部字體，改用系統字體堆疊避免第三方資源失敗 */
 
 /* --- CSS Variables & Design Tokens --- */
 :root {

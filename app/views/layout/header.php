@@ -21,13 +21,6 @@ if (!defined('APP_URL')) {
     <meta name="twitter:card" content="summary_large_image">
     <meta property="og:url" content="<?php echo APP_URL; ?>/public/index.php">
     <meta property="og:locale" content="zh_TW">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=Klee+One:wght@400;600&display=swap">
-    <link rel="stylesheet" id="async-google-fonts" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=Klee+One:wght@400;600&display=swap" media="print">
-    <noscript>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=Klee+One:wght@400;600&display=swap">
-    </noscript>
     <link rel="stylesheet" href="<?php echo APP_URL; ?>/public/assets/css/style-v2.css?v=<?php echo filemtime(BASE_PATH . '/public/assets/css/style-v2.css'); ?>">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 22 24%22%3E%3Crect x=%222.5%22 y=%221.5%22 width=%2217%22 height=%2221%22 rx=%221.5%22 transform=%22rotate(-6 11 12)%22 fill=%22%23FAF6EF%22 stroke=%22%233D3833%22 stroke-width=%221.6%22/%3E%3Crect x=%225.2%22 y=%224.6%22 width=%2211.6%22 height=%2211%22 transform=%22rotate(-6 11 12)%22 fill=%22%2365745C%22/%3E%3C/svg%3E">
 </head>
