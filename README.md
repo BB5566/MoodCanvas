@@ -406,9 +406,6 @@ tail -f /var/log/nginx/error.log    # Nginx
 # 啟用開發模式
 DEBUG=true
 
-# 安裝開發依賴
-composer install --dev
-
 # 運行測試 (如果有)
 php tests/run-tests.php
 ```
