@@ -16,10 +16,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up PHP 8.2（跟 Dockerfile 一樣）
+      - name: Set up PHP 8.4（跟 Dockerfile 一樣）
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.4'
           extensions: pdo_sqlite, gd, curl, mbstring
           coverage: none
 

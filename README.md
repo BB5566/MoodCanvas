@@ -44,7 +44,7 @@ MoodCanvas 是一個創新的情緒日記應用程式，結合傳統日記寫作
 ## 🚀 技術架構
 
 ### 後端技術棧
-- **PHP 8.0+**（Docker 映像用 PHP 8.2）- MVC 架構
+- **PHP 8.0+**（Docker 映像用 PHP 8.4）- MVC 架構
 - **SQLite**（預設）／**MySQL**（`DB_TYPE=mysql` 時使用）- 透過 PDO 存取
 - **自定義路由系統** - 靈活的 URL 處理
 - **Adapter 設計模式** - 模組化 AI 服務整合
