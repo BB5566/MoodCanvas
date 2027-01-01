@@ -74,6 +74,22 @@ class Diary
     }
 
     /**
+     * 只有標題與內容都未被改動時才設為公開，避免把未審查的新內容公開
+     * @return bool 是否確實更新成功
+     */
+    public function setPublicIfContentMatches($diaryId, $title, $content)
+    {
+        try {
+            $stmt = $this->db->prepare("UPDATE diaries SET is_public = 1 WHERE id = ? AND title = ? AND content = ?");
+            $stmt->execute([$diaryId, $title, $content]);
+            return $stmt->rowCount() > 0;
+        } catch (PDOException $e) {
+            error_log("Failed to conditionally publish diary: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
      * 根據 ID 尋找一篇日記，並驗證擁有者
      * @return array|null
      */

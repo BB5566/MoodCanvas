@@ -457,11 +457,18 @@ class DiaryController
             $this->diaryModel->update($diary_id, ['ai_generated_text' => $reading['quote']]);
         }
 
-        // 訪客牆：有圖、AI 說可以公開、沒留網址電話，才給別的訪客看
+        // 訪客牆：有圖、AI 說可以公開、沒留網址電話，且內容未被改過，才給別的訪客看
         if (!isRegisteredUser() && $results['image_url']) {
             $public = $reading['public_ok'] && !looksLikeContactOrSpam(($diary['title'] ?? '') . "\n" . $content);
-            $this->diaryModel->update($diary_id, ['is_public' => $public ? 1 : 0]);
-            if (!$public) logMessage("訪客日記 #{$diary_id} 不公開（AI 檢查或含聯絡方式）", 'INFO');
+            if ($public) {
+                $published = $this->diaryModel->setPublicIfContentMatches($diary_id, $diary['title'] ?? '', $content);
+                if (!$published) {
+                    logMessage("訪客日記 #{$diary_id} 內容已改動，維持不公開", 'INFO');
+                }
+            } else {
+                $this->diaryModel->update($diary_id, ['is_public' => 0]);
+                logMessage("訪客日記 #{$diary_id} 不公開（AI 檢查或含聯絡方式）", 'INFO');
+            }
         }
 
         // 沒畫出圖：次數還回去、解除 60 秒限制、留住畫風，讓「再試一次」馬上能用
