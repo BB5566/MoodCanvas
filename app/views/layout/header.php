@@ -74,6 +74,9 @@ if (!defined('APP_URL')) {
                     </li>
                     <?php if (empty($_SESSION['is_guest'])): ?>
                         <li class="nav-item">
+                            <a class="nav-link" href="<?php echo APP_URL; ?>/public/index.php?action=dashboard">心情觀測</a>
+                        </li>
+                        <li class="nav-item">
                             <form method="post" action="<?php echo APP_URL; ?>/public/index.php?action=logout" class="nav-logout-form">
                                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken(), ENT_QUOTES, 'UTF-8'); ?>">
                                 <button type="submit" class="nav-link nav-logout-btn">登出</button>
