@@ -124,6 +124,43 @@ jobs:
           curl -s -c $K -b $K -o other-edit.html "$BASE?action=diary_edit&id=$id"
           grep -q '今天在 CI 裡寫了一篇日記' other-edit.html && fail "別的訪客打得開編輯頁"
 
+          # 8. 註冊會員登入後：導覽列看得到心情觀測，自己的日記詳情看得到刪除表單
+          M=cookies3.txt
+          curl -s -c $M -b $M -o register.html "$BASE?action=register"
+          rtoken=$(grep -o 'name="csrf_token" value="[^"]*"' register.html | head -n1 | sed 's/.*value="//;s/"$//')
+          [ -n "$rtoken" ] || fail "註冊頁沒有 CSRF token"
+          reg=$(curl -s -c $M -b $M -o /dev/null -w '%{http_code} %{redirect_url}' \
+            --data-urlencode "csrf_token=$rtoken" --data-urlencode 'username=ci_member' \
+            --data-urlencode 'email=ci_member@example.com' --data-urlencode 'password=password123' \
+            --data-urlencode 'confirm_password=password123' "$BASE?action=register")
+          echo "register -> $reg"
+          case "$reg" in 302*action=login*) ;; *) fail "會員註冊失敗（$reg）" ;; esac
+          curl -s -c $M -b $M -o login.html "$BASE?action=login"
+          ltoken=$(grep -o 'name="csrf_token" value="[^"]*"' login.html | head -n1 | sed 's/.*value="//;s/"$//')
+          [ -n "$ltoken" ] || fail "登入頁沒有 CSRF token"
+          login=$(curl -s -c $M -b $M -o /dev/null -w '%{http_code} %{redirect_url}' \
+            --data-urlencode "csrf_token=$ltoken" --data-urlencode 'username=ci_member' \
+            --data-urlencode 'password=password123' "$BASE?action=login")
+          echo "member login -> $login"
+          case "$login" in 302*action=home*) ;; *) fail "會員登入失敗（$login）" ;; esac
+          curl -s -c $M -b $M -o member-home.html "$BASE?action=home"
+          grep -q 'action=dashboard' member-home.html || fail "會員導覽列沒有心情觀測連結"
+          grep -q '心情觀測' member-home.html || fail "會員導覽列沒有心情觀測文字"
+          curl -s -c $M -b $M -o member-form.html "$BASE?action=diary_create&date=2026-01-06"
+          mtoken=$(grep -o 'name="csrf_token" value="[^"]*"' member-form.html | head -n1 | sed 's/.*value="//;s/"$//')
+          [ -n "$mtoken" ] || fail "會員新增表單沒有 CSRF token"
+          saved=$(curl -s -c $M -b $M -o /dev/null -w '%{http_code} %{redirect_url}' \
+            --data-urlencode "csrf_token=$mtoken" --data-urlencode 'title=會員日記' \
+            --data-urlencode 'content=會員在 CI 裡寫了一篇日記' --data-urlencode 'mood=😊' \
+            --data-urlencode 'diary_date=2026-01-06' "$BASE?action=diary_store")
+          echo "member store -> $saved"
+          case "$saved" in 302*action=diary_detail*) ;; *) fail "會員寫日記失敗（$saved）" ;; esac
+          mid=$(echo "$saved" | grep -o 'id=[0-9]*' | head -n1 | cut -d= -f2)
+          [ -n "$mid" ] || fail "會員日記沒有 id（$saved）"
+          curl -s -c $M -b $M -o member-detail.html "$BASE?action=diary_detail&id=$mid"
+          grep -q 'action=diary_delete' member-detail.html || fail "會員自己的日記詳情沒有刪除表單"
+          grep -q 'name="id" value="' member-detail.html || fail "刪除表單沒有日記 id"
+
           echo "全部通過"
 
   build:

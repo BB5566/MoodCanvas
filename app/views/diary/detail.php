@@ -124,6 +124,13 @@ require_once BASE_PATH . '/app/views/layout/header.php';
         <?php else: ?>
             <a href="index.php?action=diary_edit&id=<?php echo $diaryId; ?>" class="btn btn-tertiary">編輯</a>
             <a href="index.php?action=diary_create" class="btn btn-primary">再寫一篇</a>
+            <?php if (isRegisteredUser()): ?>
+                <form method="post" action="index.php?action=diary_delete" onsubmit="return confirm('確定要刪除這篇日記嗎？刪除後無法復原。');">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken(), ENT_QUOTES, 'UTF-8'); ?>">
+                    <input type="hidden" name="id" value="<?php echo (int) $diaryId; ?>">
+                    <button type="submit" class="btn btn-danger">刪除</button>
+                </form>
+            <?php endif; ?>
         <?php endif; ?>
     </div>
 </div>
