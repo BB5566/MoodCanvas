@@ -543,6 +543,9 @@ class DiaryController
         if (mb_strlen($content) > 1000) {
             return ['success' => false, 'message' => '日記內容不能超過 1000 字'];
         }
+        if (mb_strlen($title) > 50) {
+            return ['success' => false, 'message' => '標題不能超過 50 字'];
+        }
         if (empty($title)) {
             $title = '無標題日記';
         }
@@ -741,8 +744,8 @@ class DiaryController
                 . "不要重述日記內容，不要用「光」「溫暖」這類空泛字眼。\n"
                 . "- public_ok：這篇能不能公開給陌生人看。辱罵或歧視他人、色情、暴力威脅、自傷內容、指名道姓攻擊真實人物、廣告或拉人、留下聯絡方式或個資，就是 false；一般心情、抱怨、難過都是 true。\n"
                 . '格式：{"scene": "...", "quote": "...", "public_ok": true}' . "\n\n"
-                . "標題：" . mb_substr((string) $title, 0, 100) . "\n"
-                . "日記（心情 {$mood}）：\n" . mb_substr($content, 0, 600);
+                . "標題：" . $title . "\n"
+                . "日記（心情 {$mood}）：\n" . $content;
 
         $data = extractJsonObject(replicateText($prompt, 300)) ?? [];
         // 模型偶爾回空的（實測 3 次空 1 次），空了就重讀一次，不然圖會變成跟日記無關的通用畫面

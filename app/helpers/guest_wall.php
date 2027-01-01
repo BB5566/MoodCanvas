@@ -41,7 +41,7 @@ function aiSaysPublicOk(string $title, string $content): bool
     $prompt = "判斷下面這篇日記能不能公開給陌生人看，只回傳 JSON：{\"public_ok\": true 或 false}。\n"
             . "以下任何一種就是 false：辱罵或歧視他人、色情、暴力威脅、自傷內容、指名道姓攻擊真實人物、廣告或拉人、留下任何聯絡方式或個資。"
             . "一般心情、抱怨、難過都是 true。\n\n"
-            . "標題：" . mb_substr($title, 0, 100) . "\n內容：" . mb_substr($content, 0, 600);
+            . "標題：" . $title . "\n內容：" . $content;
     try {
         $data = extractJsonObject(replicateText($prompt, 60)) ?? [];
         return ($data['public_ok'] ?? false) === true;
