@@ -2,6 +2,14 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
+    var draftKey = 'moodcanvas_diary_draft';
+
+    // 確定存檔成功、進到詳情頁（AI 開始生成）後才清掉草稿
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('action') === 'diary_detail' && params.get('ai') === 'generating') {
+        try { localStorage.removeItem(draftKey); } catch (e) {}
+    }
+
     // ================================================================
     // 字數計數（edit / create 頁面）
     // ================================================================
@@ -19,7 +27,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var diaryForm = document.getElementById('diary-form');
     if (diaryForm) {
         // 草稿暫存在瀏覽器：重新整理或不小心關掉分頁，回來還能把內容補回來
-        var draftKey = 'moodcanvas_diary_draft';
         var titleInput = document.getElementById('title');
         var dateInput = document.getElementById('diary_date');
 
@@ -67,7 +74,6 @@ document.addEventListener('DOMContentLoaded', function () {
         diaryForm.addEventListener('change', saveDraft);
 
         diaryForm.addEventListener('submit', function () {
-            try { localStorage.removeItem(draftKey); } catch (e) {}
             var btn = document.getElementById('submit-diary-btn');
             if (!btn) return;
             btn.disabled = true;

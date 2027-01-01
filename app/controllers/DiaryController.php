@@ -94,7 +94,7 @@ class DiaryController
 
         $validation = $this->validateDiaryData($_POST);
         if (!$validation['success']) {
-            $this->showError($validation['message']);
+            $this->showCreateForm($validation['message'], $_POST);
             return;
         }
 
@@ -119,10 +119,10 @@ class DiaryController
                 header('Location: ' . APP_URL . '/public/index.php?action=diary_detail&id=' . $diary_id . '&ai=generating');
                 exit;
             }
-            $this->showError('建立日記失敗，請稍後再試');
+            $this->showCreateForm('建立日記失敗，請稍後再試', $_POST);
         } catch (Exception $e) {
             logMessage("建立日記失敗: " . $e->getMessage(), 'ERROR');
-            $this->showError('系統發生錯誤，請稍後再試');
+            $this->showCreateForm('系統發生錯誤，請稍後再試', $_POST);
         }
     }
 
@@ -165,6 +165,9 @@ class DiaryController
             $validation = $this->validateDiaryData($postData);
             if (!$validation['success']) {
                 $error = $validation['message'];
+                if (isset($_POST['title'])) $diary['title'] = $_POST['title'];
+                if (isset($_POST['content'])) $diary['content'] = $_POST['content'];
+                if (isset($_POST['mood']) && $this->isValidMood($_POST['mood'])) $diary['mood'] = $_POST['mood'];
                 $pageTitle = '編輯日記';
                 include BASE_PATH . '/app/views/diary/edit.php';
                 return;
@@ -519,7 +522,7 @@ class DiaryController
     private function validateDiaryData($data)
     {
         $title = trim($data['title'] ?? '');
-        $content = trim($data['content'] ?? '');
+        $content = trim(str_replace(["\r\n", "\r"], "\n", $data['content'] ?? ''));
         $mood = $data['mood'] ?? '😊';
         if (!$this->isValidMood($mood)) {
             $mood = '😊'; // 不在白名單內 → 退回預設心情
