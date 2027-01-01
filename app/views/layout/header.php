@@ -74,7 +74,10 @@ if (!defined('APP_URL')) {
                     </li>
                     <?php if (empty($_SESSION['is_guest'])): ?>
                         <li class="nav-item">
-                            <a class="nav-link" href="<?php echo APP_URL; ?>/public/index.php?action=logout">登出</a>
+                            <form method="post" action="<?php echo APP_URL; ?>/public/index.php?action=logout" class="nav-logout-form">
+                                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken(), ENT_QUOTES, 'UTF-8'); ?>">
+                                <button type="submit" class="nav-link nav-logout-btn">登出</button>
+                            </form>
                         </li>
                     <?php else: ?>
                         <li class="nav-item">
@@ -96,7 +99,7 @@ if (!defined('APP_URL')) {
         </nav>
     </header>
 
-    <main class="main-container" id="main" data-logged-in="<?php echo isset($_SESSION['user_id']) ? 'true' : 'false'; ?>">
+    <main class="main-container" id="main" data-logged-in="<?php echo isset($_SESSION['user_id']) ? 'true' : 'false'; ?>" data-csrf-token="<?php echo htmlspecialchars(generateCsrfToken(), ENT_QUOTES, 'UTF-8'); ?>">
 
         <?php if (!empty($_SESSION['is_guest'])): ?>
             <div id="demo-banner" class="demo-banner" role="region" aria-label="訪客模式提示">
