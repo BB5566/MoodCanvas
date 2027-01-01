@@ -4,6 +4,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var draftKey = 'moodcanvas_diary_draft';
 
+    function generateCardRequest(diaryId, options) {
+        var main = document.querySelector('main[data-csrf-token]');
+        var token = main ? main.getAttribute('data-csrf-token') : '';
+        var body = new URLSearchParams();
+        body.append('diary_id', diaryId);
+        body.append('csrf_token', token);
+        return fetch('index.php?action=generate_card_content', Object.assign({
+            method: 'POST',
+            body: body
+        }, options || {}));
+    }
+
     // 確定存檔成功、進到詳情頁（AI 開始生成）後才清掉草稿
     var params = new URLSearchParams(window.location.search);
     if (params.get('action') === 'diary_detail' && params.get('ai') === 'generating') {
@@ -153,7 +165,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             btn.disabled = true;
             btn.textContent = '生成中...';
-            fetch('index.php?action=generate_card_content&id=' + id)
+            generateCardRequest(id)
                 .then(function(r) { return r.json(); })
                 .then(function(d) {
                     if (d.success) location.reload();
@@ -281,7 +293,7 @@ document.addEventListener('DOMContentLoaded', function () {
             var controller = new AbortController();
             var timeout = setTimeout(function () { controller.abort(); }, 100000); // 生圖服務排隊時偶爾要一分多鐘，後端最多約 90 秒
 
-            fetch('index.php?action=generate_card_content&id=' + diaryId, { signal: controller.signal })
+            generateCardRequest(diaryId, { signal: controller.signal })
                 .then(function (res) { return res.json(); })
                 .then(function (data) {
                     clearTimeout(timeout);

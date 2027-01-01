@@ -209,6 +209,16 @@ class AuthController {
      * 處理登出邏輯
      */
     public function logout() {
+        // 僅允許 POST，並驗證 CSRF token，避免跨站 GET 導覽觸發登出
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->showError('登出請求方式錯誤');
+            return;
+        }
+        if (!validateCsrfToken($_POST['csrf_token'] ?? '')) {
+            $this->showError('安全驗證失敗，請重新整理頁面');
+            return;
+        }
+
         // 若為訪客直接登出（或 session 過期模擬登出時呼叫），刪除訪客帳號避免殘留
         if (!empty($_SESSION['is_guest']) && isset($_SESSION['user_id'])) {
             $db = getDbConnection();

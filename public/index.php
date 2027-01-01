@@ -29,7 +29,7 @@ $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
 session_set_cookie_params([
     'httponly' => true,
     'secure'   => $isHttps,
-    'samesite' => 'Strict',
+    'samesite' => 'Lax', // 從外部連結點進來仍帶上 cookie；跨站 POST 不帶
     'lifetime' => 86400,
 ]);
 // __Secure- 開頭的 cookie 必須帶 Secure，HTTP 下瀏覽器會整個丟掉，所以只在 HTTPS 用

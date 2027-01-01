@@ -367,6 +367,17 @@ class DiaryController
     {
         header('Content-Type: application/json');
 
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'message' => '僅接受 POST 請求']);
+            return;
+        }
+        if (!validateCsrfToken($_POST['csrf_token'] ?? '')) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => '安全驗證失敗']);
+            return;
+        }
+
         $user_id = $_SESSION['user_id'] ?? 0;
         if ($user_id <= 0) {
             http_response_code(403);
@@ -378,10 +389,7 @@ class DiaryController
         @set_time_limit(0);
         ignore_user_abort(true);
 
-        $diary_id = sanitizeInt($_GET['id'] ?? null, 0);
-        if ($diary_id <= 0) {
-            $diary_id = sanitizeInt($_POST['diary_id'] ?? null, 0);
-        }
+        $diary_id = sanitizeInt($_POST['diary_id'] ?? null, 0);
         if ($diary_id <= 0) {
             echo json_encode(['success' => false, 'message' => '缺少日記 ID']);
             return;

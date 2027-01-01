@@ -170,6 +170,8 @@ body {
   background-color: var(--color-border-light);
   color: var(--color-text-primary);
 }
+.nav-logout-form { display: inline; }
+.nav-logout-btn { background: none; border: 0; font: inherit; cursor: pointer; }
 /* 導覽的註冊做成按鈕，但用次要樣式，讓橘色主 CTA 只留在 Hero */
 .navbar-nav .nav-cta { padding: 0.45rem 1.1rem; font-size: 0.9rem; }
 
